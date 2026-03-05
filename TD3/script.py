@@ -38,12 +38,7 @@ if reponse_api.status_code == 200:
                 game_time = game_time_max
             else:
                 game_time = f"{game_time_min}-{game_time_max}"
-            """
-            print(
-                f"name:{name_game},publish year:{publich_year},player:{number_player},game time:{game_time},average:{game_average}"
-            )
-            print("-------")
-            """
+
             spamwriter.writerow(
                 [name_game, publich_year, number_player, game_time, game_average]
             )
