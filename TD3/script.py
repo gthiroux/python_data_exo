@@ -1,8 +1,9 @@
 import requests
+from requests.auth import HTTPBasicAuth
 import csv
 import xml.etree.ElementTree as ET
 
-AUTH_API_URL = "https://automation.webanimus.com/webhook-test/xmlgames-auth"
+AUTH_API_URL = "https://automation.webanimus.com/webhook/xmlgames-auth"
 API_URL = "https://automation.webanimus.com/webhook/xmlgames"
 LOCAL_XML_FILE = "games.xml"
 
@@ -12,42 +13,40 @@ AUTH_PASSWORD = "Calzone-Octane7-Cod-Drainage-Catchable"
 
 
 def fetch_xml():
-    """Try authenticated API first, then unauthenticated, then local file."""
-
     # 1st attempt: authenticated API
     try:
-        print("Trying authenticated API...")
-        response = requests.get(AUTH_API_URL, auth=(AUTH_USER, AUTH_PASSWORD))
+        print("API Protege :")
+        response = requests.get(
+            AUTH_API_URL, auth=HTTPBasicAuth(AUTH_USER, AUTH_PASSWORD)
+        )
         if response.status_code == 200:
-            print("Connected to authenticated API successfully.")
+            print("Connection : succès")
             return ET.fromstring(response.content)
         else:
-            print(f"Authenticated API failed with status {response.status_code}.")
+            print(f"Echec connection (status {response.status_code}).")
     except requests.RequestException as e:
-        print(f"Authenticated API error: {e}")
+        print(f"Erreur: {e}")
 
     # 2nd attempt: unauthenticated API
     try:
-        print("Trying unauthenticated API...")
+        print("API classique :")
         response = requests.get(API_URL)
         if response.status_code == 200:
-            print("Connected to unauthenticated API successfully.")
+            print("Connection : succès")
             return ET.fromstring(response.content)
         else:
-            print(f"Unauthenticated API failed with status {response.status_code}.")
+            print(f"Echec connection (status {response.status_code}).")
     except requests.RequestException as e:
-        print(f"Unauthenticated API error: {e}")
+        print(f"Erreur: {e}")
 
     # 3rd attempt: local XML file
     try:
-        print(f"Trying local XML file: {LOCAL_XML_FILE}...")
         tree = ET.parse(LOCAL_XML_FILE)
-        print("Local XML file loaded successfully.")
         return tree.getroot()
     except FileNotFoundError:
-        print(f"Local XML file '{LOCAL_XML_FILE}' not found.")
+        print("fichier xlm non trouvé")
     except ET.ParseError as e:
-        print(f"Error parsing local XML file: {e}")
+        print(f"Erreur {e}")
 
     return None
 
@@ -96,4 +95,4 @@ root = fetch_xml()
 if root is not None:
     export(root)
 else:
-    print("All data sources failed. Could not generate CSV.")
+    print("pas de data, pas de fichier")
